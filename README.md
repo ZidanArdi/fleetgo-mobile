@@ -1,6 +1,6 @@
 # FleetGo
 
-**FleetGo — Fleet & Logistics Management System** adalah aplikasi mobile berbasis **Flutter** dan **Dart** dengan pendekatan *offline-first* menggunakan basis data lokal **SQLite**.
+**FleetGo — Fleet & Logistics Management System** merupakan aplikasi mobile berbasis **Flutter** dan **Dart** dengan pendekatan *offline-first* menggunakan basis data lokal **SQLite**.
 
 Aplikasi ini dirancang untuk membantu pengelolaan armada dan operasional logistik, meliputi manajemen kendaraan, pengemudi, penjadwalan perjalanan, pelacakan perawatan, pemantauan bahan bakar, pengelolaan pengeluaran, dan pelaporan operasional.
 
