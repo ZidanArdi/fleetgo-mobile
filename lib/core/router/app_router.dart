@@ -11,6 +11,9 @@ import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/drivers/presentation/driver_detail_screen.dart';
 import '../../features/drivers/presentation/driver_form_screen.dart';
 import '../../features/drivers/presentation/drivers_screen.dart';
+import '../../features/trips/presentation/trip_detail_screen.dart';
+import '../../features/trips/presentation/trip_form_screen.dart';
+import '../../features/trips/presentation/trips_screen.dart';
 import '../../features/vehicles/presentation/vehicle_detail_screen.dart';
 import '../../features/vehicles/presentation/vehicle_form_screen.dart';
 import '../../features/vehicles/presentation/vehicles_screen.dart';
@@ -56,6 +59,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           .firstOrNull;
       if (matchedModule != null && !user.canAccessModule(matchedModule)) {
         return AppModule.dashboard.path;
+      }
+      final isTripManageRoute =
+          location == '/trips/new' ||
+          (location.startsWith('/trips/') && location.endsWith('/edit'));
+      if (isTripManageRoute && user.role == UserRole.driver) {
+        return AppModule.trips.path;
       }
       final isMasterManageRoute =
           (location == '/vehicles/new' ||
@@ -132,15 +141,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppModule.trips.path,
-        builder: (_, _) => const ModuleOverviewScreen(
-          module: AppModule.trips,
-          description: 'Trip scheduling, dispatch assignment, and status lifecycle stored in local SQLite.',
-          plannedCapabilities: [
-            'Schedule trips and assign vehicles/drivers (Admin & Manager)',
-            'View assigned trips and update trip status (Driver)',
-            'Trip history and completion timestamps',
-          ],
-        ),
+        builder: (_, _) => const TripsScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const TripFormScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+              return TripDetailScreen(tripId: id);
+            },
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) {
+                  final id =
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+                  return TripFormScreen(tripId: id);
+                },
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppModule.maintenance.path,

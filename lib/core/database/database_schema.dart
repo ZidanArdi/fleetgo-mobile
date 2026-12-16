@@ -66,6 +66,8 @@ class DatabaseSchema {
         scheduled_at TEXT NOT NULL,
         started_at TEXT,
         completed_at TEXT,
+        start_odometer INTEGER,
+        end_odometer INTEGER,
         status TEXT NOT NULL CHECK (status IN ('scheduled', 'in_progress', 'completed', 'cancelled')),
         notes TEXT,
         created_at TEXT NOT NULL,
@@ -141,6 +143,9 @@ class DatabaseSchema {
     if (oldVersion < 2) {
       await _migrateToV2(db);
     }
+    if (oldVersion < 3) {
+      await _migrateToV3(db);
+    }
   }
 
   static Future<void> _migrateToV2(Database db) async {
@@ -211,5 +216,14 @@ class DatabaseSchema {
     ''');
     await db.execute('DROP TABLE drivers');
     await db.execute('ALTER TABLE drivers_v2 RENAME TO drivers');
+  }
+
+  static Future<void> _migrateToV3(Database db) async {
+    final tables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'trips'",
+    );
+    if (tables.isEmpty) return;
+    await db.execute('ALTER TABLE trips ADD COLUMN start_odometer INTEGER');
+    await db.execute('ALTER TABLE trips ADD COLUMN end_odometer INTEGER');
   }
 }

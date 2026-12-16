@@ -39,6 +39,6 @@ class AppConstants {
   static const String appName = 'FleetGo';
   static const String appDescription = 'Fleet & Logistics Management System';
   static const String databaseName = 'fleetgo.db';
-  static const int databaseVersion = 2;
+  static const int databaseVersion = 3;
   static const String sessionUserIdKey = 'fleetgo_session_user_id';
 }

@@ -56,7 +56,7 @@ Batasan yang harus dijaga selama pengembangan:
   Sprint 2                Vehicle & Driver        **Selesai**
                           Management              
 
-  Sprint 3                Trip Management &       Belum dimulai
+  Sprint 3                Trip Management &       **Selesai**
                           Assignment              
 
   Sprint 4                Maintenance, Fuel &     Belum dimulai
@@ -180,47 +180,48 @@ penyimpanan SQLite.
 
 ## Sprint 3 --- Trip Management & Assignment
 
+**Status:** Selesai\
 **Tujuan:** Mengimplementasikan pencatatan perjalanan dan penugasan
 kendaraan serta pengemudi.
 
 ### Cakupan pekerjaan
 
--   [ ] Menyelesaikan model, repository, dan tabel perjalanan.
--   [ ] Membuat daftar dan detail perjalanan.
--   [ ] Membuat formulir penjadwalan perjalanan.
--   [ ] Memilih kendaraan dan pengemudi dari data yang tersedia.
--   [ ] Menyimpan asal dan tujuan perjalanan.
--   [ ] Menyimpan jadwal keberangkatan.
--   [ ] Mencatat odometer awal dan akhir.
--   [ ] Mengimplementasikan status Scheduled, In Progress, Completed,
+-   [x] Menyelesaikan model, repository, dan tabel perjalanan.
+-   [x] Membuat daftar dan detail perjalanan.
+-   [x] Membuat formulir penjadwalan perjalanan.
+-   [x] Memilih kendaraan dan pengemudi dari data yang tersedia.
+-   [x] Menyimpan asal dan tujuan perjalanan.
+-   [x] Menyimpan jadwal keberangkatan.
+-   [x] Mencatat odometer awal dan akhir.
+-   [x] Mengimplementasikan status Scheduled, In Progress, Completed,
     dan Cancelled.
--   [ ] Membuat riwayat perjalanan.
--   [ ] Membuat filter berdasarkan tanggal, kendaraan, pengemudi, dan
+-   [x] Membuat riwayat perjalanan.
+-   [x] Membuat filter berdasarkan tanggal, kendaraan, pengemudi, dan
     status.
 
 ### Aturan bisnis wajib
 
--   [ ] Kendaraan berstatus Maintenance atau Inactive tidak dapat
+-   [x] Kendaraan berstatus Maintenance atau Inactive tidak dapat
     ditugaskan.
--   [ ] Kendaraan yang sudah memiliki perjalanan aktif tidak boleh
+-   [x] Kendaraan yang sudah memiliki perjalanan aktif tidak boleh
     mendapat penugasan yang bertabrakan.
--   [ ] Pengemudi yang sudah memiliki perjalanan aktif tidak boleh
+-   [x] Pengemudi yang sudah memiliki perjalanan aktif tidak boleh
     mendapat penugasan yang bertabrakan.
--   [ ] Odometer akhir tidak boleh lebih kecil dari odometer awal.
--   [ ] Perubahan status harus mengikuti transisi yang ditentukan.
--   [ ] Pembatalan perjalanan tidak boleh menghapus riwayat transaksi.
--   [ ] Perubahan status kendaraan dan perjalanan harus konsisten dalam
+-   [x] Odometer akhir tidak boleh lebih kecil dari odometer awal.
+-   [x] Perubahan status harus mengikuti transisi yang ditentukan.
+-   [x] Pembatalan perjalanan tidak boleh menghapus riwayat transaksi.
+-   [x] Perubahan status kendaraan dan perjalanan harus konsisten dalam
     satu transaksi database bila keduanya diperbarui bersama.
 
 ### Acceptance Criteria
 
--   [ ] Admin dapat membuat dan mengelola perjalanan.
--   [ ] Manager dapat memantau dan mengelola perjalanan sesuai hak
+-   [x] Admin dapat membuat dan mengelola perjalanan.
+-   [x] Manager dapat memantau dan mengelola perjalanan sesuai hak
     akses.
--   [ ] Driver hanya dapat melihat perjalanan yang ditugaskan kepadanya.
--   [ ] Driver hanya dapat memperbarui status sesuai izin.
--   [ ] Sistem menolak penugasan yang melanggar aturan bisnis.
--   [ ] Riwayat perjalanan tersimpan dengan benar.
+-   [x] Driver hanya dapat melihat perjalanan yang ditugaskan kepadanya.
+-   [x] Driver hanya dapat memperbarui status sesuai izin.
+-   [x] Sistem menolak penugasan yang melanggar aturan bisnis.
+-   [x] Riwayat perjalanan tersimpan dengan benar.
 
 **Hasil sprint:** Modul Trip Management dan mekanisme assignment
 berfungsi.
