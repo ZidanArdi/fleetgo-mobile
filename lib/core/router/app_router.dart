@@ -8,6 +8,12 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/profile_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/dashboard/presentation/dashboard_screen.dart';
+import '../../features/drivers/presentation/driver_detail_screen.dart';
+import '../../features/drivers/presentation/driver_form_screen.dart';
+import '../../features/drivers/presentation/drivers_screen.dart';
+import '../../features/vehicles/presentation/vehicle_detail_screen.dart';
+import '../../features/vehicles/presentation/vehicle_form_screen.dart';
+import '../../features/vehicles/presentation/vehicles_screen.dart';
 import '../../shared/widgets/module_overview_screen.dart';
 import '../constants/app_constants.dart';
 
@@ -46,10 +52,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
 
       final matchedModule = AppModule.values
-          .where((m) => m.path == location)
+          .where((m) => location == m.path || location.startsWith('${m.path}/'))
           .firstOrNull;
       if (matchedModule != null && !user.canAccessModule(matchedModule)) {
         return AppModule.dashboard.path;
+      }
+      final isMasterManageRoute =
+          (location == '/vehicles/new' ||
+              (location.startsWith('/vehicles/') &&
+                  location.endsWith('/edit'))) ||
+          (location == '/drivers/new' ||
+              (location.startsWith('/drivers/') && location.endsWith('/edit')));
+      if (isMasterManageRoute &&
+          matchedModule != null &&
+          !user.canManageModule(matchedModule)) {
+        return matchedModule.path;
       }
 
       return null;
@@ -67,27 +84,51 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppModule.vehicles.path,
-        builder: (_, _) => const ModuleOverviewScreen(
-          module: AppModule.vehicles,
-          description: 'Centralized offline registry for fleet units, plate numbers, operational status, and odometer tracking.',
-          plannedCapabilities: [
-            'Vehicle list, search, and status filtering',
-            'Add/edit fleet units and odometer updates (Admin)',
-            'Read-only fleet monitoring (Manager)',
-          ],
-        ),
+        builder: (_, _) => const VehiclesScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const VehicleFormScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+              return VehicleDetailScreen(vehicleId: id);
+            },
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) {
+                  final id =
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+                  return VehicleFormScreen(vehicleId: id);
+                },
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppModule.drivers.path,
-        builder: (_, _) => const ModuleOverviewScreen(
-          module: AppModule.drivers,
-          description: 'Offline driver directory managing license numbers, expiry dates, and dispatch availability.',
-          plannedCapabilities: [
-            'Driver roster and license expiry tracking',
-            'Driver profile management (Admin)',
-            'Driver availability monitoring (Manager)',
-          ],
-        ),
+        builder: (_, _) => const DriversScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const DriverFormScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+              return DriverDetailScreen(driverId: id);
+            },
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) {
+                  final id =
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+                  return DriverFormScreen(driverId: id);
+                },
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppModule.trips.path,

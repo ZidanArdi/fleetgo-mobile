@@ -41,15 +41,15 @@ class AppDatabase {
         dbPath,
         options: OpenDatabaseOptions(
           version: AppConstants.databaseVersion,
-          onConfigure: (db) async {
-            await db.execute('PRAGMA foreign_keys = ON');
-          },
           onCreate: (db, version) async {
             await DatabaseSchema.createTables(db);
             await DatabaseSeeder.seedIfEmpty(db);
           },
           onUpgrade: (db, oldVersion, newVersion) async {
-            // Future schema migrations will be handled here by version step.
+            await DatabaseSchema.migrate(db, oldVersion, newVersion);
+          },
+          onOpen: (db) async {
+            await db.execute('PRAGMA foreign_keys = ON');
           },
         ),
       );
