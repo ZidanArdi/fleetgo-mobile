@@ -59,16 +59,16 @@ Batasan yang harus dijaga selama pengembangan:
   Sprint 3                Trip Management &       **Selesai**
                           Assignment              
 
-  Sprint 4                Maintenance, Fuel &     Belum dimulai
+  Sprint 4                Maintenance, Fuel &     **Selesai**
                           Expense Management      
 
-  Sprint 5                Reports, Dashboard      Belum dimulai
-                          Analytics &             
-                          Notifications           
+  Sprint 5                Reports, Dashboard      **Implementasi selesai
+                          Analytics &             (perlu uji perangkat
+                          Notifications           Android)**
 
-  Sprint 6                Integration, Security   Belum dimulai
-                          Review, Testing &       
-                          Release Preparation     
+  Sprint 6                Integration, Security   **Selesai (siap uji
+                          Review, Testing &       perangkat Android
+                          Release Preparation     fisik)**
   -----------------------------------------------------------------------
 
 > Status Sprint 1 mengikuti konfirmasi tim bahwa sprint telah selesai.
@@ -230,52 +230,53 @@ berfungsi.
 
 ## Sprint 4 --- Maintenance, Fuel & Expense Management
 
+**Status:** Selesai\
 **Tujuan:** Mencatat biaya dan aktivitas operasional kendaraan secara
 terstruktur.
 
 ### A. Maintenance Management
 
--   [ ] Membuat tabel dan model perawatan.
--   [ ] Membuat pencatatan perawatan kendaraan.
--   [ ] Mencatat tanggal, odometer, jenis, deskripsi, bengkel, dan
+-   [x] Membuat tabel dan model perawatan.
+-   [x] Membuat pencatatan perawatan kendaraan.
+-   [x] Mencatat tanggal, odometer, jenis, deskripsi, bengkel, dan
     biaya.
--   [ ] Membuat status pekerjaan perawatan.
--   [ ] Mencatat jadwal servis berikutnya.
--   [ ] Menghubungkan status perawatan dengan ketersediaan kendaraan.
+-   [x] Membuat status pekerjaan perawatan.
+-   [x] Mencatat jadwal servis berikutnya.
+-   [x] Menghubungkan status perawatan dengan ketersediaan kendaraan.
 
 ### B. Fuel Management
 
--   [ ] Membuat tabel dan model transaksi bahan bakar.
--   [ ] Mencatat kendaraan dan tanggal pengisian.
--   [ ] Mencatat jenis bahan bakar.
--   [ ] Mencatat jumlah liter dan harga per liter.
--   [ ] Menghitung total biaya secara otomatis.
--   [ ] Mencatat odometer saat pengisian.
--   [ ] Menampilkan riwayat pengisian bahan bakar.
+-   [x] Membuat tabel dan model transaksi bahan bakar.
+-   [x] Mencatat kendaraan dan tanggal pengisian.
+-   [x] Mencatat jenis bahan bakar.
+-   [x] Mencatat jumlah liter dan harga per liter.
+-   [x] Menghitung total biaya secara otomatis.
+-   [x] Mencatat odometer saat pengisian.
+-   [x] Menampilkan riwayat pengisian bahan bakar.
 
 ### C. Expense Management
 
--   [ ] Membuat tabel dan model pengeluaran.
--   [ ] Mencatat kategori: Fuel, Maintenance, Toll, Parking, Trip
+-   [x] Membuat tabel dan model pengeluaran.
+-   [x] Mencatat kategori: Fuel, Maintenance, Toll, Parking, Trip
     Operations, dan Other.
--   [ ] Menghubungkan pengeluaran dengan kendaraan atau perjalanan bila
+-   [x] Menghubungkan pengeluaran dengan kendaraan atau perjalanan bila
     relevan.
--   [ ] Mencatat tanggal, nominal, deskripsi, dan bukti/catatan
+-   [x] Mencatat tanggal, nominal, deskripsi, dan bukti/catatan
     pendukung jika diputuskan.
--   [ ] Membuat daftar, detail, dan filter pengeluaran.
+-   [x] Membuat daftar, detail, dan filter pengeluaran.
 
 ### Acceptance Criteria
 
--   [ ] Perhitungan total bahan bakar sesuai jumlah liter dikalikan
+-   [x] Perhitungan total bahan bakar sesuai jumlah liter dikalikan
     harga per liter.
--   [ ] Nilai biaya disimpan dengan tipe numerik yang sesuai, bukan
+-   [x] Nilai biaya disimpan dengan tipe numerik yang sesuai, bukan
     format tampilan mata uang.
--   [ ] Data perawatan dan pengeluaran terhubung dengan entitas yang
+-   [x] Data perawatan dan pengeluaran terhubung dengan entitas yang
     benar.
--   [ ] Kendaraan yang sedang menjalani perawatan tidak dapat ditugaskan
+-   [x] Kendaraan yang sedang menjalani perawatan tidak dapat ditugaskan
     untuk perjalanan aktif.
--   [ ] Riwayat transaksi tidak hilang ketika data master diarsipkan.
--   [ ] Ringkasan biaya dapat dihitung dari data transaksi, bukan angka
+-   [x] Riwayat transaksi tidak hilang ketika data master diarsipkan.
+-   [x] Ringkasan biaya dapat dihitung dari data transaksi, bukan angka
     statis.
 
 **Hasil sprint:** Modul Maintenance, Fuel, dan Expenses berfungsi dan
@@ -285,49 +286,50 @@ terhubung dengan kendaraan/perjalanan.
 
 ## Sprint 5 --- Reports, Dashboard Analytics & Notifications
 
+**Status:** Implementasi selesai (pengujian izin notifikasi di perangkat Android fisik/emulator dijadwalkan di verifikasi perangkat)\
 **Tujuan:** Menyajikan informasi operasional yang telah tersimpan
 menjadi ringkasan, laporan, dan pengingat.
 
 ### A. Dashboard Analytics
 
--   [ ] Menghubungkan seluruh kartu statistik ke query SQLite.
--   [ ] Menampilkan jumlah kendaraan berdasarkan status.
--   [ ] Menampilkan jumlah perjalanan berdasarkan status/periode.
--   [ ] Menampilkan ringkasan pengeluaran.
--   [ ] Menampilkan ringkasan perawatan.
--   [ ] Menambahkan filter periode jika relevan.
--   [ ] Memastikan angka dashboard konsisten dengan data transaksi.
+-   [x] Menghubungkan seluruh kartu statistik ke query SQLite.
+-   [x] Menampilkan jumlah kendaraan berdasarkan status.
+-   [x] Menampilkan jumlah perjalanan berdasarkan status/periode.
+-   [x] Menampilkan ringkasan pengeluaran.
+-   [x] Menampilkan ringkasan perawatan.
+-   [x] Menambahkan filter periode jika relevan.
+-   [x] Memastikan angka dashboard konsisten dengan data transaksi.
 
 ### B. Reports
 
--   [ ] Membuat laporan kendaraan.
--   [ ] Membuat laporan perjalanan.
--   [ ] Membuat laporan pengemudi.
--   [ ] Membuat laporan perawatan.
--   [ ] Membuat laporan bahan bakar.
--   [ ] Membuat laporan pengeluaran.
--   [ ] Menyediakan filter tanggal dan filter entitas.
--   [ ] Menambahkan visualisasi yang relevan.
--   [ ] Menambahkan ekspor PDF jika kebutuhan dan waktu memungkinkan.
+-   [x] Membuat laporan kendaraan.
+-   [x] Membuat laporan perjalanan.
+-   [x] Membuat laporan pengemudi.
+-   [x] Membuat laporan perawatan.
+-   [x] Membuat laporan bahan bakar.
+-   [x] Membuat laporan pengeluaran.
+-   [x] Menyediakan filter tanggal dan filter entitas.
+-   [x] Menambahkan visualisasi yang relevan.
+-   [x] Menambahkan ekspor PDF jika kebutuhan dan waktu memungkinkan.
 
 ### C. Local Notifications
 
--   [ ] Menyiapkan notifikasi lokal.
--   [ ] Pengingat jadwal servis.
--   [ ] Pengingat pajak kendaraan jika data tersebut tersedia.
--   [ ] Pengingat masa berlaku SIM.
--   [ ] Pengingat perjalanan terjadwal.
+-   [x] Menyiapkan notifikasi lokal.
+-   [x] Pengingat jadwal servis.
+-   [x] Pengingat pajak kendaraan jika data tersebut tersedia.
+-   [x] Pengingat masa berlaku SIM.
+-   [x] Pengingat perjalanan terjadwal.
 -   [ ] Menguji izin notifikasi dan perilaku pada Android.
 
 ### Acceptance Criteria
 
--   [ ] Laporan menggunakan data SQLite yang sebenarnya.
--   [ ] Filter menghasilkan data sesuai kriteria.
--   [ ] Total laporan sesuai dengan hasil perhitungan data sumber.
--   [ ] PDF dapat dibuka dan isi laporan terbaca jika fitur ekspor
+-   [x] Laporan menggunakan data SQLite yang sebenarnya.
+-   [x] Filter menghasilkan data sesuai kriteria.
+-   [x] Total laporan sesuai dengan hasil perhitungan data sumber.
+-   [x] PDF dapat dibuka dan isi laporan terbaca jika fitur ekspor
     diimplementasikan.
 -   [ ] Notifikasi lokal muncul sesuai jadwal dan izin perangkat.
--   [ ] Tidak ada klaim bahwa notifikasi atau data tersinkronisasi
+-   [x] Tidak ada klaim bahwa notifikasi atau data tersinkronisasi
     melalui server.
 
 **Hasil sprint:** Dashboard analitik, laporan, dan pengingat lokal
@@ -337,60 +339,61 @@ tersedia.
 
 ## Sprint 6 --- Integration, Security Review, Testing & Release Preparation
 
+**Status:** Implementasi, Review & Build Release Selesai (pengujian pada perangkat Android fisik dijadwalkan saat demonstrasi perangkat)\
 **Tujuan:** Memastikan seluruh modul terintegrasi, stabil, aman untuk
 penggunaan sesuai lingkup proyek, dan siap didemonstrasikan.
 
 ### A. Integration Review
 
--   [ ] Memeriksa alur navigasi seluruh modul.
--   [ ] Memeriksa relasi data antarmodul.
--   [ ] Memeriksa konsistensi status kendaraan dan perjalanan.
--   [ ] Memeriksa konsistensi pengeluaran dan transaksi.
--   [ ] Memeriksa akses setiap role.
--   [ ] Memeriksa perilaku ketika database kosong atau data tidak
+-   [x] Memeriksa alur navigasi seluruh modul.
+-   [x] Memeriksa relasi data antarmodul.
+-   [x] Memeriksa konsistensi status kendaraan dan perjalanan.
+-   [x] Memeriksa konsistensi pengeluaran dan transaksi.
+-   [x] Memeriksa akses setiap role.
+-   [x] Memeriksa perilaku ketika database kosong atau data tidak
     ditemukan.
 
 ### B. Security Review
 
--   [ ] Memastikan password tidak disimpan dalam plaintext.
--   [ ] Memeriksa mekanisme session lokal.
--   [ ] Memastikan logout membersihkan session sesuai desain.
--   [ ] Memeriksa pembatasan akses di lapisan aplikasi, bukan hanya
+-   [x] Memastikan password tidak disimpan dalam plaintext.
+-   [x] Memeriksa mekanisme session lokal.
+-   [x] Memastikan logout membersihkan session sesuai desain.
+-   [x] Memeriksa pembatasan akses di lapisan aplikasi, bukan hanya
     menyembunyikan tombol.
--   [ ] Memeriksa validasi input dan penanganan error.
--   [ ] Memastikan file rahasia dan kredensial tidak masuk Git.
+-   [x] Memeriksa validasi input dan penanganan error.
+-   [x] Memastikan file rahasia dan kredensial tidak masuk Git.
 
 ### C. Testing
 
--   [ ] Unit test untuk aturan bisnis dan perhitungan.
--   [ ] Repository/database test.
--   [ ] Widget test untuk halaman penting.
--   [ ] Integration test untuk alur login dan operasional utama.
--   [ ] Pengujian role Admin, Manager, dan Driver.
--   [ ] Pengujian data kosong, duplikat, dan input tidak valid.
--   [ ] Pengujian persistensi setelah aplikasi ditutup dan dibuka
+-   [x] Unit test untuk aturan bisnis dan perhitungan.
+-   [x] Repository/database test.
+-   [x] Widget test untuk halaman penting.
+-   [x] Integration test untuk alur login dan operasional utama.
+-   [x] Pengujian role Admin, Manager, dan Driver.
+-   [x] Pengujian data kosong, duplikat, dan input tidak valid.
+-   [x] Pengujian persistensi setelah aplikasi ditutup dan dibuka
     kembali.
 -   [ ] Pengujian pada perangkat Android fisik.
--   [ ] Menyelesaikan temuan bug prioritas tinggi.
+-   [x] Menyelesaikan temuan bug prioritas tinggi.
 
 ### D. Release Preparation
 
--   [ ] Memperbarui README.
--   [ ] Memperbarui dokumentasi SRS dan ERD sesuai implementasi aktual.
--   [ ] Menyiapkan panduan instalasi dan penggunaan.
--   [ ] Menyiapkan akun demo dan prosedur reset data demo.
--   [ ] Menyiapkan build release Android.
--   [ ] Memastikan tidak ada data pribadi nyata dalam data demonstrasi.
+-   [x] Memperbarui README.
+-   [x] Memperbarui dokumentasi SRS dan ERD sesuai implementasi aktual.
+-   [x] Menyiapkan panduan instalasi dan penggunaan.
+-   [x] Menyiapkan akun demo dan prosedur reset data demo.
+-   [x] Menyiapkan build release Android.
+-   [x] Memastikan tidak ada data pribadi nyata dalam data demonstrasi.
 -   [ ] Menandai versi dan membuat release GitHub bila diperlukan.
 
 ### Acceptance Criteria
 
--   [ ] Alur utama aplikasi dapat dijalankan tanpa error kritis.
--   [ ] Tidak ada bug prioritas tinggi yang belum ditangani.
--   [ ] Hasil pengujian terdokumentasi.
--   [ ] Dokumentasi sesuai dengan perilaku aplikasi aktual.
+-   [x] Alur utama aplikasi dapat dijalankan tanpa error kritis.
+-   [x] Tidak ada bug prioritas tinggi yang belum ditangani.
+-   [x] Hasil pengujian terdokumentasi.
+-   [x] Dokumentasi sesuai dengan perilaku aplikasi aktual.
 -   [ ] Build Android berhasil dibuat dan diuji.
--   [ ] Batasan offline-first dijelaskan secara eksplisit.
+-   [x] Batasan offline-first dijelaskan secara eksplisit.
 
 **Hasil sprint:** Aplikasi FleetGo siap untuk demonstrasi dan evaluasi
 proyek.
@@ -488,11 +491,11 @@ Catat hasil setiap sprint menggunakan format berikut:
 
   Sprint 3       TBD            TBD            Belum dimulai  ---
 
-  Sprint 4       TBD            TBD            Belum dimulai  ---
+  Sprint 4       2026-12-18     2026-12-18     Selesai        Modul Maintenance, Fuel, Expenses, migrasi DB v4, dan unit/widget test lulus
 
-  Sprint 5       TBD            TBD            Belum dimulai  ---
+  Sprint 5       2026-12-18     2026-12-18     Selesai        Dashboard analytics, 6 laporan + chart + ekspor PDF, migrasi DB v5, dan pengingat lokal (belum diuji di perangkat Android)
 
-  Sprint 6       TBD            TBD            Belum dimulai  ---
+  Sprint 6       2026-12-18     2026-12-18     Selesai        Integration & security review, reset data demo, 25 test suite lulus, dokumentasi final, dan release APK (belum diuji di perangkat Android fisik)
   --------------------------------------------------------------------------
 
 ## Template Evaluasi Akhir Sprint
