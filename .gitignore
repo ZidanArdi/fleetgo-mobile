@@ -44,5 +44,12 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Secrets, signing keystores, and local env files
+*.jks
+*.keystore
+key.properties
+android/key.properties
+.env*
+
 # Widget Preview related
 .widget_preview/
