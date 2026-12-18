@@ -30,6 +30,7 @@ class DatabaseSchema {
         capacity_unit TEXT NOT NULL DEFAULT 'kg',
         status TEXT NOT NULL CHECK (status IN ('available', 'in_use', 'maintenance', 'inactive')),
         odometer_km INTEGER NOT NULL DEFAULT 0,
+        tax_expiry_date TEXT,
         notes TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
@@ -85,8 +86,11 @@ class DatabaseSchema {
         service_type TEXT NOT NULL,
         description TEXT,
         service_date TEXT NOT NULL,
+        odometer_km INTEGER NOT NULL DEFAULT 0,
+        workshop TEXT,
+        next_service_date TEXT,
         cost REAL NOT NULL DEFAULT 0,
-        status TEXT NOT NULL CHECK (status IN ('scheduled', 'in_progress', 'completed')),
+        status TEXT NOT NULL CHECK (status IN ('scheduled', 'in_progress', 'completed', 'cancelled')),
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         deleted_at TEXT,
@@ -99,7 +103,9 @@ class DatabaseSchema {
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         vehicle_id INTEGER NOT NULL,
         trip_id INTEGER,
+        fuel_type TEXT NOT NULL DEFAULT 'Diesel',
         liters REAL NOT NULL,
+        price_per_liter REAL NOT NULL DEFAULT 0,
         total_cost REAL NOT NULL,
         odometer_km INTEGER NOT NULL,
         filled_at TEXT NOT NULL,
@@ -121,6 +127,7 @@ class DatabaseSchema {
         amount REAL NOT NULL,
         expense_date TEXT NOT NULL,
         description TEXT,
+        receipt_ref TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
         deleted_at TEXT,
@@ -133,6 +140,21 @@ class DatabaseSchema {
     await db.execute('CREATE INDEX idx_vehicles_status ON vehicles (status)');
     await db.execute('CREATE INDEX idx_trips_status ON trips (status)');
     await db.execute('CREATE INDEX idx_trips_driver_id ON trips (driver_id)');
+    await db.execute(
+      'CREATE INDEX idx_maintenance_vehicle_id ON maintenance_records (vehicle_id)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_maintenance_status ON maintenance_records (status)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_fuel_vehicle_id ON fuel_transactions (vehicle_id)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_expenses_category ON expenses (category)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_expenses_vehicle_id ON expenses (vehicle_id)',
+    );
   }
 
   static Future<void> migrate(
@@ -145,6 +167,12 @@ class DatabaseSchema {
     }
     if (oldVersion < 3) {
       await _migrateToV3(db);
+    }
+    if (oldVersion < 4) {
+      await _migrateToV4(db);
+    }
+    if (oldVersion < 5) {
+      await _migrateToV5(db);
     }
   }
 
@@ -161,6 +189,7 @@ class DatabaseSchema {
         capacity_unit TEXT NOT NULL DEFAULT 'kg',
         status TEXT NOT NULL CHECK (status IN ('available', 'in_use', 'maintenance', 'inactive')),
         odometer_km INTEGER NOT NULL DEFAULT 0,
+        tax_expiry_date TEXT,
         notes TEXT,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL,
@@ -225,5 +254,111 @@ class DatabaseSchema {
     if (tables.isEmpty) return;
     await db.execute('ALTER TABLE trips ADD COLUMN start_odometer INTEGER');
     await db.execute('ALTER TABLE trips ADD COLUMN end_odometer INTEGER');
+  }
+
+  static Future<void> _migrateToV4(Database db) async {
+    final maintenanceTables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'maintenance_records'",
+    );
+    if (maintenanceTables.isNotEmpty) {
+      await db.execute('''
+        CREATE TABLE maintenance_records_v4 (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          vehicle_id INTEGER NOT NULL,
+          service_type TEXT NOT NULL,
+          description TEXT,
+          service_date TEXT NOT NULL,
+          odometer_km INTEGER NOT NULL DEFAULT 0,
+          workshop TEXT,
+          next_service_date TEXT,
+          cost REAL NOT NULL DEFAULT 0,
+          status TEXT NOT NULL CHECK (status IN ('scheduled', 'in_progress', 'completed', 'cancelled')),
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          deleted_at TEXT,
+          FOREIGN KEY (vehicle_id) REFERENCES vehicles (id) ON DELETE RESTRICT
+        )
+      ''');
+      await db.execute('''
+        INSERT INTO maintenance_records_v4 (
+          id, vehicle_id, service_type, description, service_date,
+          odometer_km, workshop, next_service_date, cost, status,
+          created_at, updated_at, deleted_at
+        )
+        SELECT
+          m.id,
+          m.vehicle_id,
+          m.service_type,
+          m.description,
+          m.service_date,
+          COALESCE((SELECT v.odometer_km FROM vehicles v WHERE v.id = m.vehicle_id), 0),
+          NULL,
+          NULL,
+          m.cost,
+          m.status,
+          m.created_at,
+          m.updated_at,
+          m.deleted_at
+        FROM maintenance_records m
+      ''');
+      await db.execute('DROP TABLE maintenance_records');
+      await db.execute(
+        'ALTER TABLE maintenance_records_v4 RENAME TO maintenance_records',
+      );
+      await db.execute(
+        'CREATE INDEX idx_maintenance_vehicle_id ON maintenance_records (vehicle_id)',
+      );
+      await db.execute(
+        'CREATE INDEX idx_maintenance_status ON maintenance_records (status)',
+      );
+    }
+
+    final fuelTables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'fuel_transactions'",
+    );
+    if (fuelTables.isNotEmpty) {
+      await db.execute(
+        "ALTER TABLE fuel_transactions ADD COLUMN fuel_type TEXT NOT NULL DEFAULT 'Diesel'",
+      );
+      await db.execute(
+        'ALTER TABLE fuel_transactions ADD COLUMN price_per_liter REAL NOT NULL DEFAULT 0',
+      );
+      await db.execute('''
+        UPDATE fuel_transactions
+        SET price_per_liter = CASE WHEN liters > 0 THEN total_cost / liters ELSE 0 END
+        WHERE price_per_liter = 0
+      ''');
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_fuel_vehicle_id ON fuel_transactions (vehicle_id)',
+      );
+    }
+
+    final expenseTables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'expenses'",
+    );
+    if (expenseTables.isNotEmpty) {
+      await db.execute('ALTER TABLE expenses ADD COLUMN receipt_ref TEXT');
+      await db.execute(
+        "UPDATE expenses SET category = 'toll' WHERE LOWER(category) IN ('toll & parking', 'toll')",
+      );
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_expenses_category ON expenses (category)',
+      );
+      await db.execute(
+        'CREATE INDEX IF NOT EXISTS idx_expenses_vehicle_id ON expenses (vehicle_id)',
+      );
+    }
+  }
+
+  static Future<void> _migrateToV5(Database db) async {
+    final vehicleTables = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'vehicles'",
+    );
+    if (vehicleTables.isEmpty) return;
+    final cols = await db.rawQuery('PRAGMA table_info(vehicles)');
+    final hasTaxCol = cols.any((c) => c['name'] == 'tax_expiry_date');
+    if (!hasTaxCol) {
+      await db.execute('ALTER TABLE vehicles ADD COLUMN tax_expiry_date TEXT');
+    }
   }
 }

@@ -27,6 +27,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
   final _typeController = TextEditingController();
   final _capacityController = TextEditingController();
   final _odometerController = TextEditingController(text: '0');
+  final _taxExpiryController = TextEditingController();
   final _notesController = TextEditingController();
 
   String _capacityUnit = 'kg';
@@ -46,6 +47,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
     _typeController.dispose();
     _capacityController.dispose();
     _odometerController.dispose();
+    _taxExpiryController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -67,6 +69,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
         : 'kg';
     _status = vehicle.status;
     _odometerController.text = '${vehicle.odometerKm}';
+    _taxExpiryController.text = vehicle.taxExpiryDate ?? '';
     _notesController.text = vehicle.notes ?? '';
   }
 
@@ -277,6 +280,25 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
           ),
           const SizedBox(height: 12),
           TextFormField(
+            controller: _taxExpiryController,
+            decoration: InputDecoration(
+              labelText: 'Vehicle Tax Expiry (optional)',
+              hintText: 'YYYY-MM-DD',
+              suffixIcon: IconButton(
+                tooltip: 'Pick tax expiry date',
+                icon: const Icon(Icons.calendar_today_outlined),
+                onPressed: _pickTaxDate,
+              ),
+            ),
+            validator: (v) {
+              final text = v?.trim() ?? '';
+              if (text.isEmpty) return null;
+              if (DateTime.tryParse(text) == null) return 'Use YYYY-MM-DD';
+              return null;
+            },
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
             controller: _notesController,
             maxLines: 3,
             decoration: const InputDecoration(
@@ -303,6 +325,23 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
     );
   }
 
+  Future<void> _pickTaxDate() async {
+    final now = DateTime.now();
+    final initial = DateTime.tryParse(_taxExpiryController.text.trim()) ?? now;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(now.year + 10),
+    );
+    if (picked != null) {
+      final y = picked.year.toString().padLeft(4, '0');
+      final m = picked.month.toString().padLeft(2, '0');
+      final d = picked.day.toString().padLeft(2, '0');
+      _taxExpiryController.text = '$y-$m-$d';
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
@@ -320,6 +359,7 @@ class _VehicleFormScreenState extends ConsumerState<VehicleFormScreen> {
       capacityUnit: _capacityUnit,
       status: _status,
       odometerKm: int.parse(_odometerController.text.trim()),
+      taxExpiryDate: _taxExpiryController.text,
       notes: _notesController.text,
     );
 

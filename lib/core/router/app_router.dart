@@ -11,13 +11,23 @@ import '../../features/dashboard/presentation/dashboard_screen.dart';
 import '../../features/drivers/presentation/driver_detail_screen.dart';
 import '../../features/drivers/presentation/driver_form_screen.dart';
 import '../../features/drivers/presentation/drivers_screen.dart';
+import '../../features/expenses/presentation/expense_detail_screen.dart';
+import '../../features/expenses/presentation/expense_form_screen.dart';
+import '../../features/expenses/presentation/expenses_screen.dart';
+import '../../features/fuel/presentation/fuel_detail_screen.dart';
+import '../../features/fuel/presentation/fuel_form_screen.dart';
+import '../../features/fuel/presentation/fuel_screen.dart';
+import '../../features/maintenance/presentation/maintenance_detail_screen.dart';
+import '../../features/maintenance/presentation/maintenance_form_screen.dart';
+import '../../features/maintenance/presentation/maintenance_screen.dart';
+import '../../features/notifications/presentation/reminders_screen.dart';
+import '../../features/reports/presentation/reports_screen.dart';
 import '../../features/trips/presentation/trip_detail_screen.dart';
 import '../../features/trips/presentation/trip_form_screen.dart';
 import '../../features/trips/presentation/trips_screen.dart';
 import '../../features/vehicles/presentation/vehicle_detail_screen.dart';
 import '../../features/vehicles/presentation/vehicle_form_screen.dart';
 import '../../features/vehicles/presentation/vehicles_screen.dart';
-import '../../shared/widgets/module_overview_screen.dart';
 import '../constants/app_constants.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -71,7 +81,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               (location.startsWith('/vehicles/') &&
                   location.endsWith('/edit'))) ||
           (location == '/drivers/new' ||
-              (location.startsWith('/drivers/') && location.endsWith('/edit')));
+              (location.startsWith('/drivers/') &&
+                  location.endsWith('/edit'))) ||
+          (location == '/maintenance/new' ||
+              (location.startsWith('/maintenance/') &&
+                  location.endsWith('/edit'))) ||
+          (location == '/fuel/new' ||
+              (location.startsWith('/fuel/') && location.endsWith('/edit'))) ||
+          (location == '/expenses/new' ||
+              (location.startsWith('/expenses/') &&
+                  location.endsWith('/edit')));
       if (isMasterManageRoute &&
           matchedModule != null &&
           !user.canManageModule(matchedModule)) {
@@ -165,49 +184,84 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppModule.maintenance.path,
-        builder: (_, _) => const ModuleOverviewScreen(
-          module: AppModule.maintenance,
-          description: 'Preventive and corrective maintenance logbook linked to fleet vehicles.',
-          plannedCapabilities: [
-            'Record scheduled and completed services',
-            'Track maintenance costs per vehicle',
-            'Local service reminder notifications',
-          ],
-        ),
+        builder: (_, _) => const MaintenanceScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (_, _) => const MaintenanceFormScreen(),
+          ),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+              return MaintenanceDetailScreen(recordId: id);
+            },
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) {
+                  final id =
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+                  return MaintenanceFormScreen(recordId: id);
+                },
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppModule.fuel.path,
-        builder: (_, _) => const ModuleOverviewScreen(
-          module: AppModule.fuel,
-          description: 'Fuel transaction logging for liters, cost, and odometer readings per vehicle or trip.',
-          plannedCapabilities: [
-            'Log fuel refills with odometer validation',
-            'Calculate fuel cost and consumption trends',
-          ],
-        ),
+        builder: (_, _) => const FuelScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const FuelFormScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+              return FuelDetailScreen(transactionId: id);
+            },
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) {
+                  final id =
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+                  return FuelFormScreen(transactionId: id);
+                },
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppModule.expenses.path,
-        builder: (_, _) => const ModuleOverviewScreen(
-          module: AppModule.expenses,
-          description: 'Operational expense ledger covering tolls, parking, permits, and trip-related costs.',
-          plannedCapabilities: [
-            'Categorized operational expense entry',
-            'Expense linkage to vehicles and trips',
-          ],
-        ),
+        builder: (_, _) => const ExpensesScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const ExpenseFormScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) {
+              final id = int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+              return ExpenseDetailScreen(expenseId: id);
+            },
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) {
+                  final id =
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
+                  return ExpenseFormScreen(expenseId: id);
+                },
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppModule.reports.path,
-        builder: (_, _) => const ModuleOverviewScreen(
-          module: AppModule.reports,
-          description: 'Operational summaries and offline PDF report generation from local SQLite records.',
-          plannedCapabilities: [
-            'Fleet utilization and cost summary charts',
-            'Export and print PDF operational reports',
-          ],
-        ),
+        builder: (_, _) => const ReportsScreen(),
       ),
+      GoRoute(path: '/reminders', builder: (_, _) => const RemindersScreen()),
     ],
   );
 });

@@ -77,6 +77,7 @@ class SqliteVehicleRepository implements VehicleRepository {
       'capacity_unit': input.capacityUnit.trim(),
       'status': input.status.value,
       'odometer_km': input.odometerKm,
+      'tax_expiry_date': _cleanOptional(input.taxExpiryDate),
       'notes': _cleanOptional(input.notes),
       'created_at': now,
       'updated_at': now,
@@ -95,6 +96,33 @@ class SqliteVehicleRepository implements VehicleRepository {
       throw const VehicleException('Vehicle not found.');
     }
 
+    if (input.status != VehicleStatus.inUse) {
+      final inProgressTrips = Sqflite.firstIntValue(
+        await db.rawQuery(
+          "SELECT COUNT(*) FROM trips WHERE vehicle_id = ? AND status = 'in_progress' AND deleted_at IS NULL",
+          [id],
+        ),
+      );
+      if ((inProgressTrips ?? 0) > 0) {
+        throw const VehicleException(
+          'Vehicle is currently on an in-progress trip and must remain In Use.',
+        );
+      }
+    }
+    if (input.status != VehicleStatus.maintenance) {
+      final inProgressMaintenance = Sqflite.firstIntValue(
+        await db.rawQuery(
+          "SELECT COUNT(*) FROM maintenance_records WHERE vehicle_id = ? AND status = 'in_progress' AND deleted_at IS NULL",
+          [id],
+        ),
+      );
+      if ((inProgressMaintenance ?? 0) > 0) {
+        throw const VehicleException(
+          'Vehicle has an in-progress maintenance record and must remain in Maintenance.',
+        );
+      }
+    }
+
     await _ensureUniquePlate(db, normalizedPlate, excludeId: id);
 
     final now = DateTime.now().toUtc().toIso8601String();
@@ -110,6 +138,7 @@ class SqliteVehicleRepository implements VehicleRepository {
         'capacity_unit': input.capacityUnit.trim(),
         'status': input.status.value,
         'odometer_km': input.odometerKm,
+        'tax_expiry_date': _cleanOptional(input.taxExpiryDate),
         'notes': _cleanOptional(input.notes),
         'updated_at': now,
       },
@@ -128,7 +157,7 @@ class SqliteVehicleRepository implements VehicleRepository {
       throw const VehicleException('Vehicle not found.');
     }
 
-    // Preserve relational integrity: block archiving if vehicle has active/scheduled trips.
+    // Preserve relational integrity: block archiving if vehicle has active/scheduled trips or active maintenance.
     final activeTrips = Sqflite.firstIntValue(
       await db.rawQuery(
         "SELECT COUNT(*) FROM trips WHERE vehicle_id = ? AND status IN ('scheduled', 'in_progress') AND deleted_at IS NULL",
@@ -138,6 +167,17 @@ class SqliteVehicleRepository implements VehicleRepository {
     if ((activeTrips ?? 0) > 0) {
       throw const VehicleException(
         'Cannot archive vehicle with scheduled or in-progress trips.',
+      );
+    }
+    final activeMaintenance = Sqflite.firstIntValue(
+      await db.rawQuery(
+        "SELECT COUNT(*) FROM maintenance_records WHERE vehicle_id = ? AND status = 'in_progress' AND deleted_at IS NULL",
+        [id],
+      ),
+    );
+    if ((activeMaintenance ?? 0) > 0) {
+      throw const VehicleException(
+        'Cannot archive vehicle with in-progress maintenance.',
       );
     }
 
@@ -198,6 +238,12 @@ class SqliteVehicleRepository implements VehicleRepository {
     }
     if (input.odometerKm < 0) {
       throw const VehicleException('Odometer cannot be negative.');
+    }
+    final taxDate = input.taxExpiryDate?.trim() ?? '';
+    if (taxDate.isNotEmpty && DateTime.tryParse(taxDate) == null) {
+      throw const VehicleException(
+        'Enter a valid tax expiry date (YYYY-MM-DD).',
+      );
     }
     return plate;
   }

@@ -96,7 +96,11 @@ final tripDetailProvider = FutureProvider.autoDispose.family<Trip?, int>((
   ref,
   id,
 ) {
-  return ref.watch(tripRepositoryProvider).getTripById(id);
+  final user = ref.watch(authControllerProvider).value;
+  final restrictToUserId = user?.role == UserRole.driver ? user?.id : null;
+  return ref
+      .watch(tripRepositoryProvider)
+      .getTripById(id, restrictToUserId: restrictToUserId);
 });
 
 final assignableVehiclesProvider = FutureProvider.autoDispose
@@ -113,8 +117,17 @@ final assignableDriversProvider = FutureProvider.autoDispose
           .fetchAssignableDrivers(currentTripId: currentTripId);
     });
 
+final tripOptionsProvider = FutureProvider.autoDispose<List<Trip>>((ref) {
+  final user = ref.watch(authControllerProvider).value;
+  final restrictToUserId = user?.role == UserRole.driver ? user?.id : null;
+  return ref
+      .watch(tripRepositoryProvider)
+      .fetchTrips(restrictToUserId: restrictToUserId);
+});
+
 void invalidateTripData(WidgetRef ref, [int? tripId]) {
   ref.invalidate(tripsListProvider);
+  ref.invalidate(tripOptionsProvider);
   ref.invalidate(dashboardSummaryProvider);
   ref.invalidate(vehiclesListProvider);
   ref.invalidate(driversListProvider);

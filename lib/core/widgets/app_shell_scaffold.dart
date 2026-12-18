@@ -190,6 +190,7 @@ class _AppNavDrawer extends ConsumerWidget {
                 children: [
                   for (final module in allowed)
                     ListTile(
+                      dense: true,
                       leading: Icon(
                         iconForModule(module),
                         color: module == current

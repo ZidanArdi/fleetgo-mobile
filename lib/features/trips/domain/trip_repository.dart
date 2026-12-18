@@ -12,7 +12,7 @@ abstract interface class TripRepository {
     int? restrictToUserId,
   });
 
-  Future<Trip?> getTripById(int id);
+  Future<Trip?> getTripById(int id, {int? restrictToUserId});
 
   Future<List<Vehicle>> fetchAssignableVehicles({int? currentTripId});
 

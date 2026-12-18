@@ -28,6 +28,12 @@ class AppDatabase {
     await DatabaseSeeder.seedIfEmpty(db);
   }
 
+  /// Resets local SQLite tables back to the synthetic demo dataset.
+  Future<void> resetDemoData() async {
+    final db = await database;
+    await DatabaseSeeder.resetDemoData(db);
+  }
+
   Future<Database> _open() async {
     try {
       final resolvedFactory = factory ?? databaseFactory;

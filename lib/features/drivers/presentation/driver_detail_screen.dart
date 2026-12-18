@@ -223,11 +223,22 @@ class DriverDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     int id,
   ) async {
-    await ref.read(driverRepositoryProvider).restoreDriver(id);
-    invalidateDriverData(ref, id);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Driver restored.')));
+    try {
+      await ref.read(driverRepositoryProvider).restoreDriver(id);
+      invalidateDriverData(ref, id);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Driver restored.')));
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: AppColors.danger,
+            content: Text(error.toString()),
+          ),
+        );
+      }
     }
   }
 }

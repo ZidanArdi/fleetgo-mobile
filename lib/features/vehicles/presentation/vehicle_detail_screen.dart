@@ -122,6 +122,11 @@ class VehicleDetailScreen extends ConsumerWidget {
                         label: 'Odometer',
                         value: '${vehicle.odometerKm} km',
                       ),
+                      if (vehicle.taxExpiryDate != null)
+                        _DetailRow(
+                          label: 'Tax Expiry',
+                          value: vehicle.taxExpiryDate!,
+                        ),
                       if (vehicle.notes != null)
                         _DetailRow(label: 'Notes', value: vehicle.notes!),
                     ],
@@ -207,11 +212,22 @@ class VehicleDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     int id,
   ) async {
-    await ref.read(vehicleRepositoryProvider).restoreVehicle(id);
-    invalidateVehicleData(ref, id);
-    if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Vehicle restored.')));
+    try {
+      await ref.read(vehicleRepositoryProvider).restoreVehicle(id);
+      invalidateVehicleData(ref, id);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Vehicle restored.')));
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: AppColors.danger,
+            content: Text(error.toString()),
+          ),
+        );
+      }
     }
   }
 }

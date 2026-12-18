@@ -31,6 +31,7 @@ class Vehicle {
     required this.capacityUnit,
     required this.status,
     required this.odometerKm,
+    this.taxExpiryDate,
     this.notes,
     required this.createdAt,
     required this.updatedAt,
@@ -47,6 +48,7 @@ class Vehicle {
   final String capacityUnit;
   final VehicleStatus status;
   final int odometerKm;
+  final String? taxExpiryDate;
   final String? notes;
   final String createdAt;
   final String updatedAt;
@@ -75,6 +77,7 @@ class Vehicle {
       capacityUnit: (map['capacity_unit'] as String?) ?? 'kg',
       status: VehicleStatus.fromValue(map['status']! as String),
       odometerKm: (map['odometer_km'] as num?)?.toInt() ?? 0,
+      taxExpiryDate: map['tax_expiry_date'] as String?,
       notes: map['notes'] as String?,
       createdAt: map['created_at']! as String,
       updatedAt: map['updated_at']! as String,
@@ -94,6 +97,7 @@ class VehicleInput {
     required this.capacityUnit,
     required this.status,
     required this.odometerKm,
+    this.taxExpiryDate,
     this.notes,
   });
 
@@ -106,6 +110,7 @@ class VehicleInput {
   final String capacityUnit;
   final VehicleStatus status;
   final int odometerKm;
+  final String? taxExpiryDate;
   final String? notes;
 }
 

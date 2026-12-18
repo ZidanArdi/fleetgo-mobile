@@ -85,16 +85,19 @@ class SqliteTripRepository implements TripRepository {
   }
 
   @override
-  Future<Trip?> getTripById(int id) async {
+  Future<Trip?> getTripById(int id, {int? restrictToUserId}) async {
     final db = await appDatabase.database;
-    final rows = await db.rawQuery(
-      '''
+    final where = <String>['t.id = ?', 't.deleted_at IS NULL'];
+    final args = <Object?>[id];
+    if (restrictToUserId != null) {
+      where.add('d.user_id = ?');
+      args.add(restrictToUserId);
+    }
+    final rows = await db.rawQuery('''
       $_selectWithJoins
-      WHERE t.id = ? AND t.deleted_at IS NULL
+      WHERE ${where.join(' AND ')}
       LIMIT 1
-      ''',
-      [id],
-    );
+      ''', args);
     if (rows.isEmpty) return null;
     return Trip.fromMap(rows.first);
   }

@@ -70,8 +70,16 @@ final vehicleDetailProvider = FutureProvider.autoDispose.family<Vehicle?, int>((
   return ref.watch(vehicleRepositoryProvider).getVehicleById(id);
 });
 
+final vehiclesOptionsProvider = FutureProvider.autoDispose
+    .family<List<Vehicle>, bool>((ref, includeArchived) {
+      return ref
+          .watch(vehicleRepositoryProvider)
+          .fetchVehicles(includeArchived: includeArchived);
+    });
+
 void invalidateVehicleData(WidgetRef ref, [int? vehicleId]) {
   ref.invalidate(vehiclesListProvider);
+  ref.invalidate(vehiclesOptionsProvider);
   ref.invalidate(dashboardSummaryProvider);
   if (vehicleId != null) {
     ref.invalidate(vehicleDetailProvider(vehicleId));

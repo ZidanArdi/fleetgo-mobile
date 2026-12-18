@@ -135,6 +135,20 @@ class SqliteDriverRepository implements DriverRepository {
       throw const DriverException('Driver not found.');
     }
 
+    if (input.status != DriverStatus.onTrip) {
+      final inProgressTrips = Sqflite.firstIntValue(
+        await db.rawQuery(
+          "SELECT COUNT(*) FROM trips WHERE driver_id = ? AND status = 'in_progress' AND deleted_at IS NULL",
+          [id],
+        ),
+      );
+      if ((inProgressTrips ?? 0) > 0) {
+        throw const DriverException(
+          'Driver is currently on an in-progress trip and must remain On Trip.',
+        );
+      }
+    }
+
     await _ensureUniqueLicense(db, normalizedLicense, excludeId: id);
     if (input.userId != null) {
       await _ensureUniqueUserLink(db, input.userId!, excludeId: id);
